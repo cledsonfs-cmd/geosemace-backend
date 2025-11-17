@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/geosemace
+    username: postgres
+    password: postgres
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Logging (para facilitar debug durante o desenvolvimento)
+logging:
+  level:
+    root: INFO
+    br.gov.ce.semace.geosemace.service.impl.ShapeService: DEBUG

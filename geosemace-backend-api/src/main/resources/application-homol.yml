@@ -1,0 +1,12 @@
+# Configuração dos servidores externos (para uso no ShapeService)
+server:
+  shape1:
+    url: http://localhost:8083/nattur-persist
+  shape2:
+    url: http://localhost:8084/geo-persist
+
+# Logging (para facilitar debug durante o desenvolvimento)
+logging:
+  level:
+    root: INFO
+    br.gov.ce.semace.geosemace.service.impl.ShapeService: DEBUG

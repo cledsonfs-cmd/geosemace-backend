@@ -1,0 +1,14 @@
+# Configuração dos servidores internos (ShapeService)
+server:
+  shape1:
+    url: http://geosemacepersist-api:8082/geosemace-persist
+  shape2:
+    url: http://geosemacepersist-api:8082/geosemace-persist
+  camada:
+    url: http://geosemacepersist-api:8082/geosemace-persist
+
+# Logging (para facilitar debug durante o desenvolvimento)
+logging:
+  level:
+    root: INFO
+    br.gov.ce.semace.geosemace.service.impl.ShapeService: DEBUG

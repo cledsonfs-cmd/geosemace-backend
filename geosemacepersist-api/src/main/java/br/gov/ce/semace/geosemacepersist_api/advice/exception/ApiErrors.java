@@ -1,0 +1,19 @@
+package br.gov.ce.semace.geosemacepersist_api.advice.exception;
+
+import lombok.Getter;
+
+import java.util.List;
+
+public class ApiErrors {
+    @Getter
+    private List<String> erros;
+
+    public ApiErrors(List<String> erros){
+        this.erros = erros;
+    }
+
+    public ApiErrors(String message){
+        this.erros = List.of(message);
+    }
+
+}

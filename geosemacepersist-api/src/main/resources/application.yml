@@ -1,0 +1,14 @@
+spring:
+  profiles:
+    active: @profileActive@
+  application:
+    name: geopersist-api
+
+server:
+  servlet:
+    context-path: /geosemace-persist/api
+  port: 8082
+
+api:
+  version: 1.0
+

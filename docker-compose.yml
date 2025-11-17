@@ -1,0 +1,106 @@
+services:
+  # =========================================
+  # BACKEND PRINCIPAL (API pública)
+  # =========================================
+  geosemace-backend-api:
+    image: semace/geosemace-backend-api:latest
+    container_name: geosemace-backend-api
+    build:
+      context: ./geosemace-backend-api
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "8081:8081"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    networks:
+      - net-geosemace
+    depends_on:
+      geosemacepersist-api:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # =========================================
+  # API DE PERSISTÊNCIA (uso interno)
+  # =========================================
+  geosemacepersist-api:
+    image: semace/geosemacepersist-api:latest
+    container_name: geosemacepersist-api
+    build:
+      context: ./geosemacepersist-api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://geosemace-db:5432/geosemace
+      SPRING_DATASOURCE_USERNAME: semace
+      SPRING_DATASOURCE_PASSWORD: semace123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    networks:
+      - net-geosemace
+    depends_on:
+      geosemace-db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health | grep -q '\"status\":\"UP\"'" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # =========================================
+  # BANCO DE DADOS POSTGRES
+  # =========================================
+  geosemace-db:
+    image: postgres:15-alpine
+    container_name: geosemace-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: geosemace
+      POSTGRES_USER: semace
+      POSTGRES_PASSWORD: semace123
+    volumes:
+      - geosemace_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    networks:
+      - net-geosemace
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+# =========================================
+# REDE E VOLUMES
+# =========================================
+networks:
+  net-geosemace:
+    driver: bridge
+
+volumes:
+  geosemace_data:
